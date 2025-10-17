@@ -1,0 +1,154 @@
+{% extends 'roster/base.html' %}
+
+{% block title %}Scheduling Instructions - {{ roster.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Scheduling Instructions</h2>
+                <div>
+                    <a href="{% url 'roster:add_scheduling_instruction' roster_pk=roster.pk %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Instruction
+                    </a>
+                    {% if instructions %}
+                    <a href="{% url 'roster:apply_scheduling_instructions' roster_pk=roster.pk %}" class="btn btn-success ms-2">
+                        <i class="fas fa-magic"></i> Apply Instructions
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'roster:roster_detail' pk=roster.pk %}" class="btn btn-secondary ms-2">
+                        <i class="fas fa-arrow-left"></i> Back to Roster
+                    </a>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ roster.name }} - Instructions Overview</h5>
+                    <small class="text-muted">Period: {{ roster.start_date }} to {{ roster.end_date }}</small>
+                </div>
+                <div class="card-body">
+                    {% if instructions %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i> Instructions are processed by priority (Critical > High > Medium > Low). 
+                            Availability rules are applied first, followed by patterns, then balance and constraints.
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Priority</th>
+                                        <th>Type</th>
+                                        <th>Title</th>
+                                        <th>Description</th>
+                                        <th>Staff</th>
+                                        <th>Created By</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for instruction in instructions %}
+                                    <tr>
+                                        <td>
+                                            {% if instruction.priority == 'critical' %}
+                                                <span class="badge bg-danger">Critical</span>
+                                            {% elif instruction.priority == 'high' %}
+                                                <span class="badge bg-warning">High</span>
+                                            {% elif instruction.priority == 'medium' %}
+                                                <span class="badge bg-info">Medium</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Low</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {{ instruction.get_instruction_type_display }}
+                                        </td>
+                                        <td>{{ instruction.title }}</td>
+                                        <td>{{ instruction.description|truncatewords:15 }}</td>
+                                        <td>
+                                            {% for staff in instruction.staff.all %}
+                                                <span class="badge bg-light text-dark">{{ staff.last_name }}</span>
+                                            {% empty %}
+                                                <span class="text-muted">All Staff</span>
+                                            {% endfor %}
+                                        </td>
+                                        <td>{{ instruction.created_by.username }}</td>
+                                        <td>
+                                            <form method="post" action="{% url 'roster:delete_scheduling_instruction' instruction_pk=instruction.pk %}" 
+                                                  onsubmit="return confirm('Are you sure you want to delete this instruction?')">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                    <i class="fas fa-trash"></i> Delete
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-clipboard-list fa-3x text-muted mb-3"></i>
+                            <h5>No Scheduling Instructions Yet</h5>
+                            <p class="text-muted">Add scheduling instructions to automate roster creation based on your requirements.</p>
+                            <a href="{% url 'roster:add_scheduling_instruction' roster_pk=roster.pk %}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Add Your First Instruction
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Templates Section -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Quick Templates</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="card border-primary">
+                                <div class="card-body text-center">
+                                    <h6>3-2 Pattern</h6>
+                                    <p class="small text-muted">3 days work, 2 days off</p>
+                                    <a href="#" class="btn btn-sm btn-outline-primary">Apply</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-success">
+                                <div class="card-body text-center">
+                                    <h6>Weekend Balance</h6>
+                                    <p class="small text-muted">Even weekend distribution</p>
+                                    <a href="#" class="btn btn-sm btn-outline-success">Apply</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-warning">
+                                <div class="card-body text-center">
+                                    <h6>Morning Pref</h6>
+                                    <p class="small text-muted">Morning shift preference</p>
+                                    <a href="#" class="btn btn-sm btn-outline-warning">Apply</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card border-info">
+                                <div class="card-body text-center">
+                                    <h6>Max 5 Days</h6>
+                                    <p class="small text-muted">Maximum consecutive days</p>
+                                    <a href="#" class="btn btn-sm btn-outline-info">Apply</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

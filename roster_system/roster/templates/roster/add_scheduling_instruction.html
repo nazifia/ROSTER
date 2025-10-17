@@ -1,0 +1,616 @@
+{% extends 'roster/base.html' %}
+{% load widget_tweaks %}
+
+{% block title %}Add Scheduling Instruction - {{ roster.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>Add Scheduling Instruction</h2>
+                <a href="{% url 'roster:scheduling_instructions' roster_pk=roster.pk %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Instructions
+                </a>
+            </div>
+
+            <!-- Instruction Type Tabs -->
+            <div class="card">
+                <div class="card-header">
+                    <ul class="nav nav-tabs card-header-tabs" id="instructionTabs">
+                        <li class="nav-item">
+                            <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#availability">
+                                <i class="fas fa-calendar-check"></i> Availability
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#pattern">
+                                <i class="fas fa-repeat"></i> Pattern
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#balance">
+                                <i class="fas fa-balance-scale"></i> Balance
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#constraint">
+                                <i class="fas fa-exclamation-triangle"></i> Constraints
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <button class="nav-link" data-bs-toggle="tab" data-bs-target="#call_duty">
+                                <i class="fas fa-phone-alt"></i> Call Duty
+                            </button>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body">
+                    <div class="tab-content">
+                        <!-- Availability Tab -->
+                        <div class="tab-pane fade show active" id="availability">
+                            <h5><i class="fas fa-calendar-check"></i> Staff Availability</h5>
+                            <p class="text-muted">Define when certain staff members are available and their preferred shifts.</p>
+                            
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="instruction_type" value="availability">
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ availability_form.title.id_for_label }}" class="form-label">Title</label>
+                                            {{ availability_form.title }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ availability_form.priority.id_for_label }}" class="form-label">Priority</label>
+                                            {{ availability_form.priority }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ availability_form.staff.id_for_label }}" class="form-label">Staff Members</label>
+                                    {{ availability_form.staff }}
+                                    <div class="form-text">
+                                        <strong>Tips:</strong> 
+                                        Hold <kbd>Ctrl</kbd> (Windows) or <kbd>Cmd</kbd> (Mac) to select multiple staff members.
+                                        Click first item, Shift+click last item to select range.
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Available Days</label>
+                                    <div class="row">
+                                        {% for day_choice in availability_form.available_days %}
+                                            <div class="col-md-4 mb-2">
+                                                <div class="form-check">
+                                                    {{ day_choice }}
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Preferred Shifts</label>
+                                    <div class="row">
+                                        {% for checkbox in availability_form.preferred_shifts %}
+                                            <div class="col-md-4 mb-2">
+                                                <div class="form-check">
+                                                    {{ checkbox }}
+                                                    <label class="form-check-label">{{ checkbox.choice_label }}</label>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ availability_form.unavailable_dates.id_for_label }}" class="form-label">Unavailable Dates</label>
+                                    {{ availability_form.unavailable_dates }}
+                                    <div class="form-text">Comma-separated dates (e.g., 2024-12-25, 2024-12-26)</div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Add Availability Instruction
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Pattern Tab -->
+                        <div class="tab-pane fade" id="pattern">
+                            <h5><i class="fas fa-repeat"></i> Repeating Pattern</h5>
+                            <p class="text-muted">Create repeating work patterns for specific staff members.</p>
+                            
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="instruction_type" value="pattern">
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ pattern_form.title.id_for_label }}" class="form-label">Title</label>
+                                            {{ pattern_form.title }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ pattern_form.priority.id_for_label }}" class="form-label">Priority</label>
+                                            {{ pattern_form.priority }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ pattern_form.staff.id_for_label }}" class="form-label">Staff Members</label>
+                                    {{ pattern_form.staff }}
+                                    <div class="form-text">
+                                        <strong>Select staff members</strong> who will follow this pattern. 
+                                        <kbd>Ctrl/Cmd</kbd>+click for multiple choices.
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ pattern_form.pattern.id_for_label }}" class="form-label">Pattern</label>
+                                    {{ pattern_form.pattern }}
+                                    <div class="form-text">Example: "M M M O O" for 3 mornings, 2 days off. Use M=Morning, A=Afternoon, E=Evening, N=Night, O=Off</div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <div class="form-check">
+                                                {{ pattern_form.repeat_pattern }}
+                                                <label class="form-check-label" for="{{ pattern_form.repeat_pattern.id_for_label }}">
+                                                    Repeat Pattern
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ pattern_form.start_date.id_for_label }}" class="form-label">Start Date</label>
+                                            {{ pattern_form.start_date }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ pattern_form.end_date.id_for_label }}" class="form-label">End Date</label>
+                                            {{ pattern_form.end_date }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Add Pattern Instruction
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Balance Tab -->
+                        <div class="tab-pane fade" id="balance">
+                            <h5><i class="fas fa-balance-scale"></i> Workload Balance</h5>
+                            <p class="text-muted">Ensure fair distribution of workload among staff members.</p>
+                            
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="instruction_type" value="balance">
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ balance_form.title.id_for_label }}" class="form-label">Title</label>
+                                            {{ balance_form.title }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ balance_form.priority.id_for_label }}" class="form-label">Priority</label>
+                                            {{ balance_form.priority }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ balance_form.staff.id_for_label }}" class="form-label">Staff Members</label>
+                                    {{ balance_form.staff }}
+                                    <div class="form-text">
+                                        <strong>Select staff members</strong> for workload balancing. 
+                                        Use multi-select to apply to multiple people.
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ balance_form.balance_type.id_for_label }}" class="form-label">Balance Type</label>
+                                    {{ balance_form.balance_type }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ balance_form.target_value.id_for_label }}" class="form-label">Target Value</label>
+                                    {{ balance_form.target_value }}
+                                    <div class="form-text">Maximum hours, weekend days, or other target value per staff member</div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Add Balance Instruction
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Constraint Tab -->
+                        <div class="tab-pane fade" id="constraint">
+                            <h5><i class="fas fa-exclamation-triangle"></i> Scheduling Constraints</h5>
+                            <p class="text-muted">Set important constraints that must be respected during scheduling.</p>
+                            
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="instruction_type" value="constraint">
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ constraint_form.title.id_for_label }}" class="form-label">Title</label>
+                                            {{ constraint_form.title }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ constraint_form.priority.id_for_label }}" class="form-label">Priority</label>
+                                            {{ constraint_form.priority }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ constraint_form.staff.id_for_label }}" class="form-label">Staff Members</label>
+                                    {{ constraint_form.staff }}
+                                    <div class="form-text">
+                                        <strong>Optional:</strong> Select specific staff members <kbd>Ctrl/Cmd</kbd>+click for multiple.
+                                        Leave empty to apply to all staff.
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ constraint_form.constraint_type.id_for_label }}" class="form-label">Constraint Type</label>
+                                    {{ constraint_form.constraint_type }}
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="{{ constraint_form.constraint_value.id_for_label }}" class="form-label">Constraint Value</label>
+                                    {{ constraint_form.constraint_value }}
+                                    <div class="form-text">Specific value for the constraint (e.g., 5 days, 12 hours minimum rest)</div>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> Add Constraint Instruction
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Call Duty Tab -->
+                        <div class="tab-pane fade" id="call_duty">
+                            <h5><i class="fas fa-phone-alt"></i> Call Duty Assignments</h5>
+                            <p class="text-muted">Assign staff members to be 1st, 2nd, or 3rd on call for specific days and date ranges.</p>
+                            
+                            <form method="post">
+                                {% csrf_token %}
+                                <input type="hidden" name="instruction_type" value="call_duty">
+                                
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ call_duty_form.title.id_for_label }}" class="form-label">Title</label>
+                                            {{ call_duty_form.title|add_class:"form-control" }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ call_duty_form.priority.id_for_label }}" class="form-label">Priority</label>
+                                            {{ call_duty_form.priority|add_class:"form-select" }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="{{ call_duty_form.first_call_staff.id_for_label }}" class="form-label">1st On Call Staff</label>
+                                            {{ call_duty_form.first_call_staff|add_class:"form-select" }}
+                                            <div class="form-text">Staff member to be first on call</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="{{ call_duty_form.second_call_staff.id_for_label }}" class="form-label">2nd On Call Staff</label>
+                                            {{ call_duty_form.second_call_staff|add_class:"form-select" }}
+                                            <div class="form-text">Staff member to be second on call</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label for="{{ call_duty_form.third_call_staff.id_for_label }}" class="form-label">3rd On Call Staff</label>
+                                            {{ call_duty_form.third_call_staff|add_class:"form-select" }}
+                                            <div class="form-text">Staff member to be third on call</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ call_duty_form.start_date.id_for_label }}" class="form-label">Start Date</label>
+                                            {{ call_duty_form.start_date|add_class:"form-control" }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label for="{{ call_duty_form.end_date.id_for_label }}" class="form-label">End Date</label>
+                                            {{ call_duty_form.end_date|add_class:"form-control" }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Days This Assignment Applies To:</label>
+                                    <div class="row">
+                                        {% for day_choice in call_duty_form.call_days %}
+                                            <div class="col-md-4 mb-2">
+                                                <div class="form-check">
+                                                    {{ day_choice }}
+                                                    <label class="form-check-label">{{ day_choice.choice_label }}</label>
+                                                </div>
+                                            </div>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="form-text">Select which days this call duty assignment should apply to</div>
+                                </div>
+
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle"></i>
+                                    <strong>Note:</strong> This call duty assignment will be applied immediately when created. The selected staff members will be assigned to the specified call positions for the chosen days and date range.
+                                </div>
+
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-save"></i> Add Call Duty Assignment
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+/* Enhanced multi-select styling */
+.select2-container--bootstrap-5 .select2-selection {
+    min-height: 38px;
+}
+
+.select2-container--bootstrap-5 .select2-selection--multiple {
+    min-height: 120px;
+}
+
+.select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__rendered {
+    padding: 8px;
+}
+
+.form-select[size="6"] {
+    min-height: 150px;
+}
+
+/* Make multi-select more obvious */
+select[multiple] {
+    background-image: none;
+    padding-right: 15px;
+}
+
+/* Enhanced focus state */
+select[multiple]:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Selected staff count badge */
+.staff-selection-info {
+    background: #e9ecef;
+    border-radius: 4px;
+    padding: 4px 8px;
+    margin-top: 4px;
+    font-size: 0.875rem;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateTitleWithSelectedStaff() {
+    // Get the active tab
+    const activeTab = document.querySelector('.tab-pane.active');
+    if (!activeTab) return;
+    
+    // Determine the instruction type from tab ID
+    const tabId = activeTab.id;
+    let instructionType = '';
+    let suffix = '';
+    
+    if (tabId === 'availability') {
+        instructionType = 'Availability';
+        suffix = ' - Availability';
+    } else if (tabId === 'pattern') {
+        instructionType = 'Pattern';
+        suffix = ' - Pattern';
+    } else if (tabId === 'balance') {
+        instructionType = 'Balance';
+        suffix = ' - Balance';
+    } else if (tabId === 'constraint') {
+        instructionType = 'Constraint';
+        suffix = ' - Constraint';
+    } else if (tabId === 'call_duty') {
+        instructionType = 'Call Duty';
+        suffix = ' - Call Duty';
+        // For call duty, handle differently
+        updateCallDutyTitle(activeTab);
+        return;
+    }
+    
+    // Get staff select element
+    const staffSelect = activeTab.querySelector('select[name="staff"]');
+    const titleInput = activeTab.querySelector('input[name="title"]');
+    
+    if (staffSelect && titleInput && instructionType) {
+        // Remove existing event listener to avoid duplicates
+        const newStaffSelect = staffSelect.cloneNode(true);
+        staffSelect.parentNode.replaceChild(newStaffSelect, staffSelect);
+        
+        newStaffSelect.addEventListener('change', function() {
+            const selectedOptions = Array.from(this.selectedOptions);
+            const staffNames = selectedOptions.map(option => 
+                option.text.replace('PHARM ', '').trim()  // Remove PHARM prefix and clean
+            );
+            
+            if (staffNames.length > 0) {
+                const newName = staffNames.length === 1 
+                    ? `${staffNames[0]}${suffix}`
+                    : `${staffNames.slice(0, 2).join(', ')}${staffNames.length > 2 ? ` +${staffNames.length - 2} more` : ''}${suffix}`;
+                titleInput.value = newName;
+            } else {
+                // Clear title if no staff selected
+                titleInput.value = '';
+            }
+        });
+        
+        // Trigger the change event initially in case there are pre-selected values
+        newStaffSelect.dispatchEvent(new Event('change'));
+    }
+}
+
+function updateCallDutyTitle(activeTab) {
+    const titleInput = activeTab.querySelector('input[name="title"]');
+    const firstSelect = activeTab.querySelector('select[name="first_call_staff"]');
+    const secondSelect = activeTab.querySelector('select[name="second_call_staff"]');
+    const thirdSelect = activeTab.querySelector('select[name="third_call_staff"]');
+    
+    if (titleInput) {
+        function updateTitle() {
+            const selectedStaff = [];
+            
+            if (firstSelect && firstSelect.value) {
+                const option = firstSelect.options[firstSelect.selectedIndex];
+                selectedStaff.push(option.text.replace('PHARM ', '').trim());
+            }
+            if (secondSelect && secondSelect.value) {
+                const option = secondSelect.options[secondSelect.selectedIndex];
+                selectedStaff.push(option.text.replace('PHARM ', '').trim());
+            }
+            if (thirdSelect && thirdSelect.value) {
+                const option = thirdSelect.options[thirdSelect.selectedIndex];
+                selectedStaff.push(option.text.replace('PHARM ', '').trim());
+            }
+            
+            if (selectedStaff.length > 0) {
+                const calls = [];
+                if (selectedStaff[0]) calls.push('1st: ' + selectedStaff[0]);
+                if (selectedStaff[1]) calls.push('2nd: ' + selectedStaff[1]);
+                if (selectedStaff[2]) calls.push('3rd: ' + selectedStaff[2]);
+                
+                titleInput.value = calls.join(', ') + ' - Call Duty';
+            } else {
+                titleInput.value = '';
+            }
+        }
+        
+        // Add event listeners
+        [firstSelect, secondSelect, thirdSelect].forEach(select => {
+            if (select) {
+                select.addEventListener('change', updateTitle);
+            }
+        });
+        
+        // Trigger initial update
+        updateTitle();
+    }
+}
+
+// Initialize when DOM is loaded and when tabs are switched
+document.addEventListener('DOMContentLoaded', function() {
+    initMultiSelectEnhancements();
+    updateTitleWithSelectedStaff();
+    
+    // Re-initialize when tabs are switched
+    const tabButtons = document.querySelectorAll('[data-bs-toggle="tab"]');
+    tabButtons.forEach(button => {
+        button.addEventListener('shown.bs.tab', function() {
+            setTimeout(() => {
+                initMultiSelectEnhancements();
+                updateTitleWithSelectedStaff();
+            }, 100); // Small delay to ensure tab is fully shown
+        });
+    });
+});
+
+// Enhanced multi-select functionality
+function initMultiSelectEnhancements() {
+    const staffSelects = document.querySelectorAll('select[multiple]');
+    
+    staffSelects.forEach(select => {
+        // Remove existing listeners to prevent duplicates
+        select.removeEventListener('change', updateStaffSelectionInfo);
+        
+        // Add selection info display
+        const label = select.previousElementSibling;
+        if (label && label.tagName === 'LABEL') {
+            // Remove existing info if present
+            const existingInfo = label.parentNode.querySelector('.staff-selection-info');
+            if (existingInfo) {
+                existingInfo.remove();
+            }
+            
+            // Create info display
+            const infoDiv = document.createElement('div');
+            infoDiv.className = 'staff-selection-info';
+            infoDiv.textContent = 'Click and hold Ctrl/Cmd to select multiple staff members, or drag to select range';
+            label.parentNode.insertBefore(infoDiv, select.nextSibling);
+        }
+        
+        // Add change event listener
+        select.addEventListener('change', updateStaffSelectionInfo);
+        
+        // Initial update
+        updateStaffSelectionInfo.call(select);
+    });
+}
+
+// Update staff selection information
+function updateStaffSelectionInfo() {
+    const selectedCount = this.selectedOptions.length;
+    const totalCount = this.options.length;
+    
+    const infoDiv = this.parentNode.querySelector('.staff-selection-info');
+    if (infoDiv) {
+        if (selectedCount > 0) {
+            const selectedNames = Array.from(this.selectedOptions).map(opt => opt.text);
+            infoDiv.innerHTML = `
+                <strong>${selectedCount}</strong> of ${totalCount} staff selected
+                <br><small>${selectedNames.slice(0, 3).join(', ')}${selectedNames.length > 3 ? '...' : ''}</small>
+            `;
+            infoDiv.style.background = '#d1ecf1';
+            infoDiv.style.color = '#0c5460';
+        } else {
+            infoDiv.textContent = 'Click and hold Ctrl/Cmd to select multiple staff members, or drag to select range';
+            infoDiv.style.background = '#e9ecef';
+            infoDiv.style.color = '#495057';
+        }
+    }
+}
+</script>
+{% endblock %}

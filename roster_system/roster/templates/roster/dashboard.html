@@ -1,0 +1,144 @@
+{% extends 'roster/base.html' %}
+
+{% block title %}Dashboard - Roster Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <h1><i class="fas fa-dashboard"></i> Dashboard</h1>
+        <p class="text-muted">Manage your staff rosters and schedules efficiently</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ total_staff }}</h4>
+                        <p class="mb-0">Active Staff</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ total_schedules }}</h4>
+                        <p class="mb-0">Total Schedules</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-calendar-check fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ pending_leave }}</h4>
+                        <p class="mb-0">Pending Leave</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-calendar-times fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4><a href="{% url 'roster:create_roster' %}" class="text-white text-decoration-none">New</a></h4>
+                        <p class="mb-0">Create Roster</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-plus fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-calendar"></i> Recent Schedules</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Staff</th>
+                                <th>Shift</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for schedule in recent_schedules %}
+                            <tr>
+                                <td>{{ schedule.staff.first_name }} {{ schedule.staff.last_name }}</td>
+                                <td>{{ schedule.shift.name }}</td>
+                                <td>{{ schedule.date }}</td>
+                                <td>
+                                    {% if schedule.status == 'confirmed' %}
+                                        <span class="badge bg-success">{{ schedule.get_status_display }}</span>
+                                    {% elif schedule.status == 'completed' %}
+                                        <span class="badge bg-success">{{ schedule.get_status_display }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ schedule.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">No schedules found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-tools"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'roster:create_roster' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Create New Roster
+                    </a>
+                    <a href="{% url 'roster:create_staff' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-plus"></i> Add Staff Member
+                    </a>
+                    <a href="{% url 'roster:import_excel' %}" class="btn btn-outline-success">
+                        <i class="fas fa-file-import"></i> Import Excel
+                    </a>
+                    <a href="{% url 'roster:leave_requests' %}" class="btn btn-outline-warning">
+                        <i class="fas fa-calendar-times"></i> Manage Leave
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

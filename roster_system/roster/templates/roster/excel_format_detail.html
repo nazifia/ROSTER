@@ -1,0 +1,387 @@
+{% extends 'roster/base.html' %}
+
+{% block title %}{{ roster.name }} - Excel Format Display{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>PHARMACY ROSTER {{ roster.name|upper }} {{ roster.start_date|date:"M" }}. {{ roster.start_date|date:"Y" }}</h2>
+        <p class="text-muted mb-0">NHIA PHARMACY</p>
+    </div>
+    <div>
+        <a href="{% url 'roster:export_excel_format' roster.pk %}" class="btn btn-success">
+            <i class="fas fa-file-excel"></i> Export Excel Format
+        </a>
+        <a href="{% url 'roster:roster_detail' roster.pk %}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Standard View
+        </a>
+    </div>
+</div>
+
+<!-- CALLS SHEET -->
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="fas fa-phone-alt me-2"></i>
+            NHIA PHARMACY CALL ROSTER {{ roster.start_date|date:"F" }}. {{ roster.start_date|date:"Y" }}
+        </h5>
+        <span class="badge bg-light text-primary">{{ call_schedule_days|length }} Days</span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm call-roster-table">
+                <thead class="table-primary text-light">
+                    <tr>
+                        <th colspan="2" class="text-center bg-primary text-white">#</th>
+                        <th class="text-center bg-primary text-white">DATE</th>
+                        <th class="text-center bg-primary text-white">DAY</th>
+                        <th class="text-center bg-primary text-white">1ST ON CALL</th>
+                        <th class="text-center bg-primary text-white">2ND ON CALL</th>
+                        <th class="text-center bg-primary text-white">3RD ON CALL</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for day in call_schedule_days %}
+                        <tr class="{% if forloop.counter|divisibleby:7 %}table-info{% endif %}">
+                            <td colspan="2" class="text-center fw-bold bg-light">{{ day.date_number }}</td>
+                            <td class="text-center bg-light">
+                                <div class="small">{{ day.actual_date }}</div>
+                            </td>
+                            <td class="text-center bg-light">{{ day.day_of_week }}</td>
+                            {% for call in day.calls %}
+                                <td class="text-center{% if 'TO BE ASSIGNED' in call.staff_name %} text-warning bg-warning bg-opacity-25{% endif %}">
+                                    <div class="call-staff-name">
+                                        {{ call.staff_name|upper }}
+                                        {% if 'TO BE ASSIGNED' in call.staff_name %}
+                                            <small class="d-block text-muted">Unassigned</small>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <small class="text-muted">
+                <i class="fas fa-info-circle me-1"></i>
+                Call schedule shows staff assigned to on-call duties
+            </small>
+            <button class="btn btn-sm btn-outline-primary" onclick="window.print()">
+                <i class="fas fa-print me-1"></i> Print
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- DUTY SHEET -->
+<div class="card mb-4">
+    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="fas fa-calendar-day me-2"></i>
+            NHIA PHARMACY DUTY ROSTER FOR {{ roster.start_date|date:"F" }}. {{ roster.start_date|date:"Y" }}
+        </h5>
+        <span class="badge bg-light text-success">{{ staff_duty_schedule|length }} Staff</span>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-sm duty-roster-table">
+                <thead class="table-success text-white">
+                    <tr>
+                        <th colspan="2" class="text-center bg-success text-white"></th>
+                        <th class="text-center bg-success text-white">DATE:</th>
+                        {% for day_num in date_range %}
+                            <th class="text-center bg-success text-white">{{ day_num }}</th>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th colspan="2" class="text-center bg-success text-white"></th>
+                        <th class="text-center bg-success text-white">DAY:</th>
+                        {% for day in day_range %}
+                            <th class="text-center bg-success text-white">{{ day }}</th>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th colspan="2" class="text-center bg-success text-white"></th>
+                        <th class="text-center bg-success text-white">DATE:</th>
+                        {% for actual_date in actual_dates %}
+                            <th class="text-center bg-success text-white"><small>{{ actual_date }}</small></th>
+                        {% endfor %}
+                    </tr>
+                    <tr>
+                        <th colspan="2" class="text-center bg-success text-white"></th>
+                        <th class="text-center bg-success text-white">NAMES</th>
+                        {% for _ in date_range %}
+                            <th class="text-center bg-success-subtle text-dark"></th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for staff_line in staff_duty_schedule %}
+                        <tr class="{% if forloop.counter|divisibleby:2 %}table-light{% endif %}">
+                            <td colspan="2" class="staff-name-cell">
+                                <div class="fw-bold">{{ staff_line.staff_name|upper }}</div>
+                            </td>
+                            {% for shift_code in staff_line.shifts %}
+                                <td class="text-center shift-cell shift-{{ shift_code|lower }}">
+                                    {% if shift_code == 'L' %}
+                                        <span class="badge bg-danger">{{ shift_code }}</span>
+                                        <small class="d-block text-muted">Leave</small>
+                                    {% elif shift_code == 'M' %}
+                                        <span class="badge bg-primary">{{ shift_code }}</span>
+                                        <small class="d-block text-muted">Morning</small>
+                                    {% elif shift_code == 'A' %}
+                                        <span class="badge bg-warning text-dark">{{ shift_code }}</span>
+                                        <small class="d-block text-muted">Afternoon</small>
+                                    {% elif shift_code == 'E' %}
+                                        <span class="badge bg-info text-dark">{{ shift_code }}</span>
+                                        <small class="d-block text-muted">Evening</small>
+                                    {% elif shift_code == 'N' %}
+                                        <span class="badge bg-secondary">{{ shift_code }}</span>
+                                        <small class="d-block text-muted">Night</small>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark">{{ shift_code }}</span>
+                                        <small class="d-block text-muted">Off</small>
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="d-flex justify-content-between align-items-center mt-3">
+                <small class="text-muted">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Duty schedule shows daily shift assignments for all staff
+                </small>
+                <button class="btn btn-sm btn-outline-success" onclick="window.print()">
+                    <i class="fas fa-print me-1"></i> Print Duty Sheet
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-key me-2"></i>Shift Legend
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <table class="table table-sm table-borderless">
+                            <tr>
+                                <td class="text-center"><span class="badge bg-danger">L</span></td>
+                                <td><strong>Leave</strong> (On Leave)</td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><span class="badge bg-primary">M</span></td>
+                                <td>Morning Shift</td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><span class="badge bg-warning text-dark">A</span></td>
+                                <td>Afternoon Shift</td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><span class="badge bg-info text-dark">E</span></td>
+                                <td>Evening Shift</td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><span class="badge bg-secondary">N</span></td>
+                                <td>Night Shift</td>
+                            </tr>
+                            <tr>
+                                <td class="text-center"><span class="badge bg-light text-dark">O</span></td>
+                                <td>Off Day</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-6">
+                        <div class="alert alert-info mb-0">
+                            <h6 class="alert-heading">Call Positions</h6>
+                            <ul class="mb-0 ps-3">
+                                <li>1st On Call - Primary</li>
+                                <li>2nd On Call - Secondary</li>
+                                <li>3rd On Call - Backup</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-dark text-white">
+                <h6 class="mb-0">
+                    <i class="fas fa-chart-bar me-2"></i>Roster Summary
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-6">
+                        <ul class="list-unstyled mb-0">
+                            <li class="mb-2"><i class="fas fa-users text-primary me-2"></i><strong>Total Staff:</strong> {{ staff_list|length }}</li>
+                            <li class="mb-2"><i class="fas fa-calendar text-success me-2"></i><strong>Period:</strong> </li>
+                            <li class="mb-2"><i class="fas fa-calendar-day text-info me-2"></i><strong>Total Days:</strong> {{ roster.date_range|length }}</li>
+                            <li class="mb-2"><i class="fas fa-phone-alt text-warning me-2"></i><strong>Call Positions:</strong> 3 daily</li>
+                        </ul>
+                    </div>
+                    <div class="col-6">
+                        <div class="alert alert-success mb-0">
+                            <h6 class="alert-heading">Period Details</h6>
+                            <p class="mb-0"><small>{{ roster.start_date }} to {{ roster.end_date }}</small></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Enhanced Table Styles */
+.table th {
+    font-size: 0.8rem;
+    vertical-align: middle;
+    text-align: center;
+    white-space: nowrap;
+    font-weight: bold;
+}
+
+.table td {
+    font-size: 0.75rem;
+    vertical-align: middle;
+}
+
+.table-bordered {
+    border-collapse: collapse;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.table-bordered th, 
+.table-bordered td {
+    border: 1px solid #dee2e6;
+}
+
+/* Call Roster Specific Styles */
+.call-roster-table .call-staff-name {
+    font-size: 0.7rem;
+    line-height: 1.2;
+}
+
+.call-roster-table td {
+    min-width: 100px;
+}
+
+/* Duty Roster Specific Styles */
+.duty-roster-table .staff-name-cell {
+    min-width: 200px;
+    background-color: #f8f9fa;
+}
+
+.duty-roster-table .shift-cell {
+    min-width: 80px;
+    padding: 8px 4px !important;
+}
+
+.duty-roster-table .badge {
+    font-size: 0.8rem;
+}
+
+.duty-roster-table .shift-cell small {
+    font-size: 0.65rem;
+    line-height: 1;
+}
+
+/* Alternating row colors */
+.call-roster-table tbody tr:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+.duty-roster-table tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+.duty-roster-table tbody tr:nth-child(even) {
+    background-color: #f8f9fa;
+}
+
+/* Print Styles */
+@media print {
+    .btn, .alert {
+        display: none !important;
+    }
+    
+    .card-header .badge {
+        display: inline-block !important;
+    }
+    
+    .table {
+        font-size: 0.6rem !important;
+    }
+    
+    .card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}
+
+/* Responsive Enhancement */
+@media (max-width: 768px) {
+    .table-responsive {
+        font-size: 0.6rem;
+    }
+    
+    .badge {
+        font-size: 0.7rem;
+        padding: 0.25rem 0.4rem;
+    }
+    
+    .call-roster-table td,
+    .duty-roster-table td {
+        min-width: 60px;
+        padding: 4px 2px !important;
+    }
+}
+
+/* Card Header Enhancement */
+.card-header h5 {
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+/* Hover Effects */
+.table tbody tr:hover {
+    background-color: #e9ecef;
+    transition: background-color 0.2s ease;
+}
+
+/* Legend Enhancement */
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 15px;
+}
+
+.legend-badge {
+    margin-right: 5px;
+}
+
+/* Alert Enhancement */
+.alert {
+    border-radius: 8px;
+}
+
+.alert-heading {
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+</style>
+
+{% endblock %}

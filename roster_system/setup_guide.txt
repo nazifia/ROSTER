@@ -1,0 +1,113 @@
+============================================
+ROSTER MANAGEMENT SYSTEM - SETUP GUIDE
+============================================
+
+✅ ALL PACKAGES SUCCESSFULLY INSTALLED IN VIRTUAL ENVIRONMENT
+
+📋 INSTALLED PACKAGES:
+- Django 5.2.7
+- pandas 2.3.3  
+- openpyxl 3.1.5
+- numpy 2.3.3
+- Additional dependencies automatically installed
+
+🚀 HOW TO START THE APPLICATION:
+
+Method 1: Using the batch file (Easiest)
+----------------------------------------
+1. Navigate to: C:\Users\dell\Desktop\ROSTER\roster_system\
+2. Double-click: start_app.bat
+3. Wait for the server to start
+4. Open browser and go to: http://localhost:8000
+
+Method 2: Manual command line
+-----------------------------
+1. Open Command Prompt or PowerShell
+2. Navigate to the project directory:
+   cd C:\Users\dell\Desktop\ROSTER\roster_system
+3. Activate virtual environment:
+   .\venv\Scripts\activate
+4. Start the server:
+   python manage.py runserver
+5. Open browser to: http://localhost:8000
+
+🔧 DEFAULT LOGIN:
+- Username: admin
+- Password: admin123
+
+🌐 ACCESS POINTS:
+- Main Application: http://localhost:8000
+- Admin Panel: http://localhost:8000/admin
+
+📊 WHAT'S INCLUDED IN THE APP:
+
+✓ STAFF MANAGEMENT
+- Add/edit staff members (pharmacists, technicians, assistants, interns)
+- Assign to departments
+- Track contact information
+
+✓ SHIFT MANAGEMENT  
+- Create different shift types (morning, afternoon, evening, night)
+- Set start/end times
+- Define shift durations
+
+✓ ROSTER CREATION
+- Create custom rosters with date ranges
+- Department-specific rosters
+- Active/inactive status management
+
+✓ SCHEDULING
+- Assign staff to specific shifts on dates
+- Status tracking (scheduled, confirmed, completed, absent, leave)
+- Bulk scheduling capabilities
+
+✓ EXCEL INTEGRATION
+- Import existing Excel rosters
+- Export schedules to formatted Excel files
+- Flexible data exchange
+
+✓ DASHBOARD
+- System overview with statistics
+- Recent schedules display
+- Quick access to all functions
+
+✓ LEAVE MANAGEMENT
+- Submit leave requests
+- Review and approve/deny requests
+- Track leave status
+
+📝 SAMPLE DATA:
+The system comes pre-loaded with sample data:
+- 1 Department: Pharmacy
+- 3 Shift Types: Morning, Afternoon, Night
+- 5 Staff Members with different roles
+- 1 Sample Roster with sample schedules
+- Admin user account for system access
+
+🎯 GETTING STARTED:
+1. Start the application using one of the methods above
+2. Login with admin/admin123
+3. View the dashboard to see system overview
+4. Create your first roster or import existing Excel data
+5. Add staff members and assign shifts
+6. Export your completed roster as Excel
+
+🔒 SECURITY NOTES:
+- This is a development environment (not for production use)
+- Default admin credentials should be changed in production
+- Consider enabling HTTPS for production deployment
+
+🆘 TROUBLESHOOTING:
+- Server won't start: Check if port 8000 is available, try port 8001
+- Virtual environment issues: Run venv\Scripts\activate manually
+- Database errors: Run "python manage.py migrate" to ensure tables exist
+- Import problems: Verify your Excel file has the correct column headers
+
+📞 SUPPORT:
+For issues with the roster system:
+1. Check the Django admin panel for database issues
+2. Review the application logs
+3. Ensure all packages are properly installed in the virtual environment
+4. Verify your Excel file formats match the expected structure
+
+Your virtual environment is now fully configured and ready to use!

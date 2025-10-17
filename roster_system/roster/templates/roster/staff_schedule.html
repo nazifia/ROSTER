@@ -1,0 +1,151 @@
+{% extends 'roster/base.html' %}
+
+{% block title %}{{ staff.first_name }} {{ staff.last_name }} - Schedule{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2>Staff Schedule</h2>
+        <p class="text-muted mb-0">
+            <strong>{{ staff.first_name }} {{ staff.last_name }}</strong> - 
+            {{ staff.get_role_display }} in {{ staff.department.name }}
+        </p>
+    </div>
+    <a href="{% url 'roster:staff_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Staff List
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Scheduled Shifts</h5>
+    </div>
+    <div class="card-body">
+        {% if schedules %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date</th>
+                            <th>Day</th>
+                            <th>Shift</th>
+                            <th>Roster</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for schedule in schedules %}
+                        <tr>
+                            <td>{{ schedule.date|date:"M d, Y" }}</td>
+                            <td>{{ schedule.date|date:"l" }}</td>
+                            <td>
+                                {% if schedule.shift %}
+                                    <strong>{{ schedule.shift.name }}</strong><br>
+                                    <small class="text-muted">
+                                        {{ schedule.shift.start_time|time:"g:i A" }} - {{ schedule.shift.end_time|time:"g:i A" }}
+                                    </small>
+                                {% else %}
+                                    <span class="text-muted">No shift assigned</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if schedule.roster %}
+                                    <a href="{% url 'roster:roster_detail' schedule.roster.pk %}">
+                                        {{ schedule.roster.name }}
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">No roster</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if schedule.leave_data %}
+                                    <span class="badge bg-danger" title="On Leave: {{ schedule.leave_data.reason }}">
+                                        <i class="fas fa-plane-departure"></i> Leave
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-{{ schedule.status|default:'secondary' }}">
+                                        {{ schedule.status|default:"Scheduled"|title }}
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-4">
+                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                <h5 class="text-muted">No Schedule Found</h5>
+                <p class="text-muted">{{ staff.first_name }} has not been assigned to any schedules yet.</p>
+                <a href="{% url 'roster:roster_list' %}" class="btn btn-primary">
+                    <i class="fas fa-calendar-plus"></i> Create Schedule
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% if approved_leaves %}
+<div class="mt-3">
+    <div class="card border-warning">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="mb-0">
+                <i class="fas fa-plane-departure"></i> Leave Requests
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-sm">
+                    <thead class="table-warning text-dark">
+                        <tr>
+                            <th>Start Date</th>
+                            <th>End Date</th>
+                            <th>Duration</th>
+                            <th>Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for leave in approved_leaves %}
+                        <tr>
+                            <td>{{ leave.start_date|date:"M d, Y" }}</td>
+                            <td>{{ leave.end_date|date:"M d, Y" }}</td>
+                            <td>{{ leave.end_date|timeuntil:leave.start_date }}</td>
+                            <td>{{ leave.reason|truncatechars:50 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="mt-3">
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <strong>Email:</strong><br>
+                    {{ staff.email }}
+                </div>
+                <div class="col-md-3">
+                    <strong>Phone:</strong><br>
+                    {{ staff.phone|default:"Not provided" }}
+                </div>
+                <div class="col-md-3">
+                    <strong>Max Hours/Week:</strong><br>
+                    {{ staff.max_hours_per_week }} hours
+                </div>
+                <div class="col-md-3">
+                    <strong>Status:</strong><br>
+                    <span class="badge bg-{{ staff.is_active|yesno:'success,secondary' }}">
+                        {{ staff.is_active|yesno:'Active,Inactive' }}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

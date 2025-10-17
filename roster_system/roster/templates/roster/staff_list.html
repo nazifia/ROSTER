@@ -1,0 +1,84 @@
+{% extends 'roster/base.html' %}
+
+{% block title %}Staff Members{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Staff Members</h2>
+    <a href="{% url 'roster:create_staff' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add Staff Member
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Department</th>
+                        <th>Max Hours/Week</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for staff_member in staff_list %}
+                        <tr>
+                            <td>
+                                <strong>{{ staff_member.first_name }} {{ staff_member.last_name }}</strong>
+                            </td>
+                            <td>{{ staff_member.email }}</td>
+                            <td>
+                                <span class="badge bg-info">{{ staff_member.get_role_display }}</span>
+                            </td>
+                            <td>{{ staff_member.department.name }}</td>
+                            <td>{{ staff_member.max_hours_per_week }}</td>
+                            <td>
+                                <div class="mb-1">
+                                    <span class="badge bg-{{ staff_member.is_active|yesno:'success,secondary' }}">
+                                        {{ staff_member.is_active|yesno:'Active,Inactive' }}
+                                    </span>
+                                </div>
+                                {% if staff_member.current_leave %}
+                                    {% if staff_member.current_leave.status == 'on_leave' %}
+                                        <span class="badge bg-danger" title="On leave from {{ staff_member.current_leave.start_date }} to {{ staff_member.current_leave.end_date }}: {{ staff_member.current_leave.reason|truncatechars:50 }}">
+                                            <i class="fas fa-plane-departure"></i> On Leave
+                                        </span>
+                                    {% elif staff_member.current_leave.status == 'upcoming_leave' %}
+                                        <span class="badge bg-warning text-dark" title="Upcoming leave from {{ staff_member.current_leave.start_date }} to {{ staff_member.current_leave.end_date }}: {{ staff_member.current_leave.reason|truncatechars:50 }}">
+                                            <i class="fas fa-calendar-alt"></i> Leave Soon
+                                        </span>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a href="{% url 'roster:edit_staff' staff_member.pk %}" class="btn btn-outline-primary" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="{% url 'roster:staff_schedule' staff_member.pk %}" class="btn btn-outline-info" title="View Schedule">
+                                        <i class="fas fa-calendar"></i>
+                                    </a>
+                                    <a href="{% url 'roster:delete_staff' staff_member.pk %}" class="btn btn-outline-danger" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center text-muted">
+                                No staff members found. <a href="{% url 'roster:create_staff' %}">Add your first staff member</a>.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'roster/base.html' %}
+
+{% block title %}Roster List{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1><i class="fas fa-calendar"></i> Roster Management</h1>
+        <p class="text-muted">Create and manage staff rosters</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'roster:create_roster' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Create New Roster
+        </a>
+        <a href="{% url 'roster:import_excel' %}" class="btn btn-outline-success">
+            <i class="fas fa-file-import"></i> Import Excel
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5><i class="fas fa-list"></i> Active Rosters</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Period</th>
+                        <th>Status</th>
+                        <th>Created</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for roster in rosters %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'roster:roster_detail' roster.pk %}" class="text-decoration-none">
+                                {{ roster.name }}
+                            </a>
+                        </td>
+                        <td>{{ roster.department.name }}</td>
+                        <td>{{ roster.start_date }} to {{ roster.end_date }}</td>
+                        <td>
+                            <span class="badge bg-{% if roster.is_active %}success{% else %}secondary{% endif %}">
+                                {{ roster.is_active|yesno:"Active,Inactive" }}
+                            </span>
+                        </td>
+                        <td>{{ roster.created_at|date:"M d, Y" }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'roster:roster_excel_format_detail' roster.pk %}" class="btn btn-outline-success" title="Excel Format View">
+                                    <i class="fas fa-file-excel"></i>
+                                </a>
+                                <a href="{% url 'roster:roster_detail' roster.pk %}" class="btn btn-outline-primary" title="Standard View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'roster:edit_roster' roster.pk %}" class="btn btn-outline-warning" title="Edit Roster">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'roster:export_roster_excel' roster.pk %}" class="btn btn-outline-success" title="Export Excel">
+                                    <i class="fas fa-download"></i>
+                                </a>
+                                <a href="{% url 'roster:bulk_schedule_roster' roster.pk %}" class="btn btn-outline-info" title="Bulk Schedule">
+                                    <i class="fas fa-calendar-plus"></i>
+                                </a>
+                                <button type="button" class="btn btn-outline-danger" title="Delete Roster" data-bs-toggle="modal" data-bs-target="#deleteModal-{{ roster.pk }}">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted">
+                            No rosters found. <a href="{% url 'roster:create_roster' %}" class="btn btn-primary btn-sm">Create your first roster</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modals -->
+{% for roster in rosters %}
+<div class="modal fade" id="deleteModal-{{ roster.pk }}" tabindex="-1" aria-labelledby="deleteModalLabel-{{ roster.pk }}" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteModalLabel-{{ roster.pk }}">
+                    <i class="fas fa-exclamation-triangle"></i> Confirm Delete
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-danger">
+                    Are you sure you want to delete the roster "<strong>{{ roster.name }}</strong>"?
+                </div>
+                <p>This action will permanently delete:</p>
+                <ul>
+                    <li>All schedules associated with this roster</li>
+                    <li>All call and duty schedules</li>
+                    <li>The roster record itself</li>
+                </ul>
+                <p class="text-muted"><strong>This action cannot be undone.</strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form action="{% url 'roster:delete_roster' roster.pk %}" method="post" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete Roster
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

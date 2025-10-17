@@ -1,0 +1,54 @@
+{% extends 'roster/base.html' %}
+
+{% block title %}Delete Template - {{ template.name }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6 offset-md-3">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle"></i> Delete Template
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <strong>Warning:</strong> This action cannot be undone.
+                    </div>
+                    
+                    <p>Are you sure you want to delete the following template?</p>
+                    
+                    <div class="bg-light p-3 rounded mb-3">
+                        <h5>{{ template.name }}</h5>
+                        <p class="mb-1"><strong>Department:</strong> {{ template.department.name }}</p>
+                        <p class="mb-1"><strong>Description:</strong> {{ template.description }}</p>
+                        {% with pattern=template.pattern %}
+                            <p class="mb-0">
+                                <strong>Pattern:</strong> 
+                                <code>
+                                    {% for item in pattern.pattern %}
+                                        {{ item }}{% if not forloop.last %} {% endif %}
+                                    {% endfor %}
+                                </code>
+                            </p>
+                        {% endwith %}
+                    </div>
+                    
+                    <form method="post" onsubmit="return confirm('This will permanently delete the template. Are you absolutely sure?')">
+                        {% csrf_token %}
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'roster:scheduling_templates' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="fas fa-trash"></i> Yes, Delete Template
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

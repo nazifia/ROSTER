@@ -1,0 +1,55 @@
+{% extends 'roster/base.html' %}
+
+{% block title %}Delete Staff Member{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 offset-md-2">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h5><i class="fas fa-exclamation-triangle"></i> Confirm Delete</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-danger mb-4">
+                    <h6 class="alert-heading"><i class="fas fa-exclamation-circle"></i> Warning!</h6>
+                    You are about to delete the staff member "<strong>{{ staff.first_name }} {{ staff.last_name }}</strong>". This action cannot be undone and will delete:
+                </div>
+                
+                <ul>
+                    <li>The staff member record</li>
+                    {% if related_schedules > 0 %}
+                    <li><strong>{{ related_schedules }}</strong> schedule(s) associated with this staff member</li>
+                    {% endif %}
+                    {% if related_leave_requests > 0 %}
+                    <li><strong>{{ related_leave_requests }}</strong> leave request(s) associated with this staff member</li>
+                    {% endif %}
+                </ul>
+
+                <div class="card bg-light mb-4">
+                    <div class="card-body">
+                        <h6 class="card-title">Staff Details:</h6>
+                        <p><strong>Name:</strong> {{ staff.first_name }} {{ staff.last_name }}</p>
+                        <p><strong>Email:</strong> {{ staff.email|default:"Not provided" }}</p>
+                        <p><strong>Role:</strong> {{ staff.get_role_display }}</p>
+                        <p><strong>Department:</strong> {{ staff.department.name }}</p>
+                        <p><strong>Max Hours/Week:</strong> {{ staff.max_hours_per_week }}</p>
+                        <p><strong>Status:</strong> {{ staff.is_active|yesno:"Active,Inactive" }}</p>
+                    </div>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'roster:staff_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Delete Staff Member
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
