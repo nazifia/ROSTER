@@ -1,4 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
 
+# Virtual environment
+venv/
+env/
+ENV/
+
+# Django
+db.sqlite3
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Local config
+.claude/
+.kilocode/
+.clinerules/
+.roo/
+.windsurf/
+.cursor/
+.kiro/
+.qoder/
+.augment/
+
+# ByteRover (generated rules - keep only if needed)
 .clinerules/byterover-rules.md
 .kilocode/rules/byterover-rules.md
 .roo/rules/byterover-rules.md
