@@ -106,7 +106,7 @@
                             <option value="">Select staff member...</option>
                             {% for staff in staff_list %}
                             <option value="{{ staff.id }}">
-                                {{ staff.last_name }}, {{ staff.first_name }} - {{ staff.department.name }} ({{ staff.get_role_display }})
+                                {{ staff.last_name }}, {{ staff.first_name }} ({{ staff.get_role_display }})
                             </option>
                             {% endfor %}
                         </select>

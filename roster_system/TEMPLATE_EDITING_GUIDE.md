@@ -6,9 +6,9 @@ The pre-defined templates are now fully editable! Here are the new features:
 
 ### 1. **Edit Templates**
 - **URL**: `http://127.0.0.1:8000/templates/{id}/edit/`
-- **Functionality**: 
-  - Edit template name, description, department
-  - Modify pattern JSON 
+- **Functionality**:
+  - Edit template name, description
+  - Modify pattern JSON
   - Toggle active/inactive status
   - Live pattern preview
   - Pattern examples for reference
@@ -16,7 +16,7 @@ The pre-defined templates are now fully editable! Here are the new features:
 
 ### 2. **Delete Templates**
 - **URL**: `http://127.0.0.1:8000/templates/{id}/delete/`
-- **Functionality**: 
+- **Functionality**:
   - Confirmation dialog showing template details
   - Safe deletion with warning messages
   - Redirect back to templates list
@@ -32,11 +32,10 @@ The pre-defined templates are now fully editable! Here are the new features:
 
 ### Editing a Template:
 1. Go to `http://127.0.0.1:8000/templates/`
-2. Click the **Edit** button on any template
+2. Click the **Edit** button on any template.
 3. Modify any field:
    - **Name**: Template display name
    - **Description**: What the template does
-   - **Department**: Which department it applies to
    - **Pattern**: JSON pattern definition
    - **Active**: Whether template is available
 4. Click **Update Template**
@@ -84,7 +83,7 @@ The pre-defined templates are now fully editable! Here are the new features:
 ## 🔄 Pattern Codes
 
 - **M** = Morning shift
-- **A** = Afternoon shift  
+- **A** = Afternoon shift
 - **E** = Evening shift
 - **N** = Night shift
 - **O** = Off day
@@ -105,10 +104,10 @@ Visit these URLs to explore the new functionality:
 
 ## 🎯 What You Can Do Now
 
-✅ **Modify existing templates** to better match your needs  
-✅ **Create custom patterns** using JSON  
-✅ **Delete unused templates** to keep things organized  
-✅ **Preview patterns** before applying to rosters  
-✅ **Toggle active status** to temporarily disable templates  
+✅ **Modify existing templates** to better match your needs
+✅ **Create custom patterns** using JSON
+✅ **Delete unused templates** to keep things organized
+✅ **Preview patterns** before applying to rosters
+✅ **Toggle active status** to temporarily disable templates
 
 The templates are now fully under your control - edit them to create the perfect scheduling patterns for your organization!

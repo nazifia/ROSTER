@@ -3,7 +3,6 @@ from django.urls import reverse
 from datetime import date, timedelta
 from .models import (
     CustomUser,
-    Department,
     Staff,
     Shift,
     Roster,
@@ -40,29 +39,13 @@ class CustomUserModelTest(TestCase):
             )
 
 
-class DepartmentModelTest(TestCase):
-    def setUp(self):
-        self.department = Department.objects.create(
-            name="Pharmacy", description="Main pharmacy department"
-        )
-
-    def test_department_creation(self):
-        self.assertEqual(self.department.name, "Pharmacy")
-        self.assertEqual(str(self.department), "Pharmacy")
-
-    def test_department_count(self):
-        self.assertEqual(Department.objects.count(), 1)
-
-
 class StaffModelTest(TestCase):
     def setUp(self):
-        self.department = Department.objects.create(name="Pharmacy")
         self.staff = Staff.objects.create(
             first_name="John",
             last_name="Doe",
             email="john.doe@hospital.com",
             role="pharmacist",
-            department=self.department,
         )
 
     def test_staff_creation(self):
@@ -77,7 +60,6 @@ class StaffModelTest(TestCase):
                 last_name="Doe",
                 email="john.doe@hospital.com",
                 role="technician",
-                department=self.department,
             )
 
 
@@ -99,10 +81,8 @@ class ShiftModelTest(TestCase):
 
 class RosterModelTest(TestCase):
     def setUp(self):
-        self.department = Department.objects.create(name="Pharmacy")
         self.roster = Roster.objects.create(
             name="October 2025",
-            department=self.department,
             start_date=date.today(),
             end_date=date.today() + timedelta(days=30),
             is_active=True,
@@ -115,12 +95,10 @@ class RosterModelTest(TestCase):
 
 class ScheduleModelTest(TestCase):
     def setUp(self):
-        self.department = Department.objects.create(name="Pharmacy")
         self.staff = Staff.objects.create(
             first_name="John",
             last_name="Doe",
             role="pharmacist",
-            department=self.department,
         )
         self.shift = Shift.objects.create(
             name="Morning",
@@ -131,7 +109,6 @@ class ScheduleModelTest(TestCase):
         )
         self.roster = Roster.objects.create(
             name="Test Roster",
-            department=self.department,
             start_date=date.today(),
             end_date=date.today() + timedelta(days=7),
         )
@@ -152,12 +129,10 @@ class ScheduleModelTest(TestCase):
 
 class LeaveRequestModelTest(TestCase):
     def setUp(self):
-        self.department = Department.objects.create(name="Pharmacy")
         self.staff = Staff.objects.create(
             first_name="John",
             last_name="Doe",
             role="pharmacist",
-            department=self.department,
         )
         self.leave = LeaveRequest.objects.create(
             staff=self.staff,
@@ -184,12 +159,10 @@ class AuthViewTests(TestCase):
             first_name="Test",
             last_name="User",
         )
-        self.department = Department.objects.create(name="Pharmacy")
         self.staff = Staff.objects.create(
             first_name="John",
             last_name="Doe",
             role="pharmacist",
-            department=self.department,
         )
         self.shift = Shift.objects.create(
             name="Morning",
@@ -200,7 +173,6 @@ class AuthViewTests(TestCase):
         )
         self.roster = Roster.objects.create(
             name="Test Roster",
-            department=self.department,
             start_date=date.today(),
             end_date=date.today() + timedelta(days=7),
         )
@@ -263,16 +235,13 @@ class AuthViewTests(TestCase):
 
 class CallScheduleModelTest(TestCase):
     def setUp(self):
-        self.department = Department.objects.create(name="Pharmacy")
         self.staff = Staff.objects.create(
             first_name="John",
             last_name="Doe",
             role="pharmacist",
-            department=self.department,
         )
         self.roster = Roster.objects.create(
             name="Test Roster",
-            department=self.department,
             start_date=date.today(),
             end_date=date.today() + timedelta(days=7),
         )
@@ -291,16 +260,13 @@ class CallScheduleModelTest(TestCase):
 
 class DutyScheduleModelTest(TestCase):
     def setUp(self):
-        self.department = Department.objects.create(name="Pharmacy")
         self.staff = Staff.objects.create(
             first_name="John",
             last_name="Doe",
             role="pharmacist",
-            department=self.department,
         )
         self.roster = Roster.objects.create(
             name="Test Roster",
-            department=self.department,
             start_date=date.today(),
             end_date=date.today() + timedelta(days=7),
         )

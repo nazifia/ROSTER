@@ -67,15 +67,6 @@
                                 </label>
                             </div>
                         </div>
-                        <div class="col-md-6">
-                            <label for="target_department" class="form-label fw-bold">Target Department (Optional)</label>
-                            <select class="form-select" id="target_department" name="target_department">
-                                <option value="">Select department...</option>
-                                <option value="">Auto-detect from sheet</option>
-                                <!-- Department options would be populated here -->
-                            </select>
-                            <div class="form-text">If not selected, will use department specified in sheets</div>
-                        </div>
                     </div>
                     
                     <button type="submit" class="btn btn-success">
@@ -108,7 +99,7 @@
                         <div id="sheet1Collapse" class="accordion-collapse collapse" data-bs-parent="#sheetAccordion">
                             <div class="accordion-body">
                                 <small>
-                                    <strong>Columns:</strong> First Name, Last Name, Email, Phone, Role, Department
+                                    <strong>Columns:</strong> First Name, Last Name, Email, Phone, Role
                                 </small>
                             </div>
                         </div>
@@ -298,7 +289,7 @@ function downloadFullTemplate() {
 }
 
 function downloadStaffTemplate() {
-    alert('Staff-only Excel template would be downloaded here. This includes just theStaff sheet with columns for First Name, Last Name, Email, Phone, Role, Department.');
+    alert('Staff-only Excel template would be downloaded here. This includes just theStaff sheet with columns for First Name, Last Name, Email, Phone, Role.');
 }
 
 function downloadScheduleTemplate() {

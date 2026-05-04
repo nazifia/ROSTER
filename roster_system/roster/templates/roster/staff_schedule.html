@@ -8,7 +8,7 @@
         <h2>Staff Schedule</h2>
         <p class="text-muted mb-0">
             <strong>{{ staff.first_name }} {{ staff.last_name }}</strong> - 
-            {{ staff.get_role_display }} in {{ staff.department.name }}
+            {{ staff.get_role_display }}
         </p>
     </div>
     <a href="{% url 'roster:staff_list' %}" class="btn btn-secondary">

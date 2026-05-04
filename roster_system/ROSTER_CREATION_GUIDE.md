@@ -7,26 +7,20 @@ This pharmacy scheduling application allows you to create comprehensive staff ro
 
 ## Step 1: Set Up Your Foundation
 
-### 1.1 Create Departments
-- Navigate to **Admin** or use the built-in department management
-- Create departments (e.g., "Pharmacy", "Clinical", "Administrative")
-- Each staff member must belong to a department
-
-### 1.2 Add Staff Members
-- Go to **Staff → Create Staff** 
+### 1.1 Add Staff Members
+- Go to **Staff → Create Staff**
 - Required information:
   - First Name, Last Name
   - Role (Pharmacist, Technician, Assistant, Intern)
-  - Department
   - Maximum hours per week (default: 40)
   - Email and Phone (optional)
 
-### 1.3 Define Shift Types
+### 1.2 Define Shift Types
 - Create shift templates with:
   - **Shift Name**: e.g., "Morning Shift"
   - **Shift Type**: Morning, Afternoon, Evening, Night, or Off
   - **Start Time**: e.g., 08:00
-  - **End Time**: e.g., 16:00  
+  - **End Time**: e.g., 16:00
   - **Duration**: e.g., 8 hours
 
 ---
@@ -37,7 +31,6 @@ This pharmacy scheduling application allows you to create comprehensive staff ro
 - Go to **Rosters → Create Roster** or visit `/rosters/create/`
 - Fill in the basic roster information:
   - **Roster Name**: e.g., "October 2024 Pharmacy"
-  - **Department**: Select the department for this roster
   - **Start Date**: First day of the roster period
   - **End Date**: Last day of the roster period
   - **Active Status**: Keep checked for active rosters
@@ -244,7 +237,7 @@ This pharmacy scheduling application allows you to create comprehensive staff ro
 ### ❌ Common Problems & Solutions
 
 **Issue: Staff not appearing in dropdown**
-- Solution: Ensure staff member is marked as "Active" and assigned to the correct department
+- Solution: Ensure staff member is marked as "Active"
 
 **Issue: Overlapping schedule assignments**
 - Solution: Use scheduling instructions to detect and prevent conflicts automatically

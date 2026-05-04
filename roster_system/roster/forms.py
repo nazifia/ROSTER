@@ -1,28 +1,19 @@
 from django import forms
-from .models import Department, Staff, Shift, Roster, Schedule, LeaveRequest, SchedulingTemplate, SchedulingInstruction
+from .models import Staff, Shift, Roster, Schedule, LeaveRequest, SchedulingTemplate, SchedulingInstruction
 import json
-
-class DepartmentForm(forms.ModelForm):
-    class Meta:
-        model = Department
-        fields = ['name', 'description']
-        widgets = {
-            'description': forms.Textarea(attrs={'rows': 3}),
-        }
 
 class StaffForm(forms.ModelForm):
     email = forms.CharField(required=False, help_text="Optional - Leave blank if no email is available")
     
     class Meta:
         model = Staff
-        fields = ['first_name', 'last_name', 'email', 'phone', 'role', 'department', 'is_active', 'max_hours_per_week']
+        fields = ['first_name', 'last_name', 'email', 'phone', 'role', 'is_active', 'max_hours_per_week']
         widgets = {
             'first_name': forms.TextInput(attrs={'class': 'form-control'}),
             'last_name': forms.TextInput(attrs={'class': 'form-control'}),
             'email': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Optional'}),
             'phone': forms.TextInput(attrs={'class': 'form-control'}),
             'role': forms.Select(attrs={'class': 'form-select'}),
-            'department': forms.Select(attrs={'class': 'form-select'}),
             'max_hours_per_week': forms.NumberInput(attrs={'class': 'form-control', 'min': 1, 'max': 60}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
@@ -53,10 +44,9 @@ class ShiftForm(forms.ModelForm):
 class RosterForm(forms.ModelForm):
     class Meta:
         model = Roster
-        fields = ['name', 'department', 'start_date', 'end_date', 'is_active']
+        fields = ['name', 'start_date', 'end_date', 'is_active']
         widgets = {
             'name': forms.TextInput(attrs={'class': 'form-control'}),
-            'department': forms.Select(attrs={'class': 'form-select'}),
             'start_date': forms.DateInput(attrs={'class': 'form-control'}),
             'end_date': forms.DateInput(attrs={'class': 'form-control'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
@@ -152,7 +142,7 @@ class SchedulingTemplateForm(forms.ModelForm):
     
     class Meta:
         model = SchedulingTemplate
-        fields = ['name', 'description', 'department', 'pattern', 'is_active']
+        fields = ['name', 'description', 'pattern', 'is_active']
     
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

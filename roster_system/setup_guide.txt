@@ -6,7 +6,7 @@ ROSTER MANAGEMENT SYSTEM - SETUP GUIDE
 
 📋 INSTALLED PACKAGES:
 - Django 5.2.7
-- pandas 2.3.3  
+- pandas 2.3.3
 - openpyxl 3.1.5
 - numpy 2.3.3
 - Additional dependencies automatically installed
@@ -41,44 +41,41 @@ Method 2: Manual command line
 
 📊 WHAT'S INCLUDED IN THE APP:
 
-✓ STAFF MANAGEMENT
+✅ STAFF MANAGEMENT
 - Add/edit staff members (pharmacists, technicians, assistants, interns)
-- Assign to departments
 - Track contact information
 
-✓ SHIFT MANAGEMENT  
+✅ SHIFT MANAGEMENT
 - Create different shift types (morning, afternoon, evening, night)
 - Set start/end times
 - Define shift durations
 
-✓ ROSTER CREATION
+✅ ROSTER CREATION
 - Create custom rosters with date ranges
-- Department-specific rosters
 - Active/inactive status management
 
-✓ SCHEDULING
+✅ SCHEDULING
 - Assign staff to specific shifts on dates
 - Status tracking (scheduled, confirmed, completed, absent, leave)
 - Bulk scheduling capabilities
 
-✓ EXCEL INTEGRATION
+✅ EXCEL INTEGRATION
 - Import existing Excel rosters
 - Export schedules to formatted Excel files
 - Flexible data exchange
 
-✓ DASHBOARD
+✅ DASHBOARD
 - System overview with statistics
 - Recent schedules display
 - Quick access to all functions
 
-✓ LEAVE MANAGEMENT
+✅ LEAVE MANAGEMENT
 - Submit leave requests
 - Review and approve/deny requests
 - Track leave status
 
 📝 SAMPLE DATA:
 The system comes pre-loaded with sample data:
-- 1 Department: Pharmacy
 - 3 Shift Types: Morning, Afternoon, Night
 - 5 Staff Members with different roles
 - 1 Sample Roster with sample schedules

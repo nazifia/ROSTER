@@ -31,7 +31,6 @@
     <div class="card-body">
         <div class="row">
             <div class="col-md-6">
-                <p><strong>Department:</strong> {{ roster.department.name }}</p>
                 <p><strong>Period:</strong> {{ roster.start_date }} to {{ roster.end_date }}</p>
             </div>
             <div class="col-md-6">
@@ -108,7 +107,7 @@
                     {% empty %}
                         <tr>
                             <td colspan="{{ dates|length|add:1 }}" class="text-center text-muted">
-                                No staff found for this department. <a href="{% url 'roster:create_staff' %}">Add staff members</a> to create schedules.
+                                No staff found. <a href="{% url 'roster:create_staff' %}">Add staff members</a> to create schedules.
                             </td>
                         </tr>
                     {% endfor %}

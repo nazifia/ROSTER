@@ -2,7 +2,6 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from .models import (
     CustomUser,
-    Department,
     Staff,
     Shift,
     Roster,
@@ -69,12 +68,6 @@ class CustomUserAdmin(UserAdmin):
     )
 
 
-@admin.register(Department)
-class DepartmentAdmin(admin.ModelAdmin):
-    list_display = ["name", "description"]
-    search_fields = ["name"]
-
-
 @admin.register(Staff)
 class StaffAdmin(admin.ModelAdmin):
     list_display = [
@@ -82,10 +75,9 @@ class StaffAdmin(admin.ModelAdmin):
         "last_name",
         "email",
         "role",
-        "department",
         "is_active",
     ]
-    list_filter = ["role", "department", "is_active"]
+    list_filter = ["role", "is_active"]
     search_fields = ["first_name", "last_name", "email"]
     ordering = ["last_name", "first_name"]
 
@@ -101,13 +93,12 @@ class ShiftAdmin(admin.ModelAdmin):
 class RosterAdmin(admin.ModelAdmin):
     list_display = [
         "name",
-        "department",
         "start_date",
         "end_date",
         "is_active",
         "created_at",
     ]
-    list_filter = ["department", "is_active"]
+    list_filter = ["is_active"]
     search_fields = ["name"]
     ordering = ["-created_at"]
 
@@ -124,7 +115,7 @@ class ScheduleAdmin(admin.ModelAdmin):
 @admin.register(LeaveRequest)
 class LeaveRequestAdmin(admin.ModelAdmin):
     list_display = ["staff", "start_date", "end_date", "status", "created_at"]
-    list_filter = ["status", "staff__department"]
+    list_filter = ["status"]
     search_fields = ["staff__first_name", "staff__last_name"]
     date_hierarchy = "start_date"
     ordering = ["-created_at"]
@@ -150,8 +141,8 @@ class DutyScheduleAdmin(admin.ModelAdmin):
 
 @admin.register(SchedulingTemplate)
 class SchedulingTemplateAdmin(admin.ModelAdmin):
-    list_display = ["name", "department", "is_active", "created_at"]
-    list_filter = ["department", "is_active"]
+    list_display = ["name", "is_active", "created_at"]
+    list_filter = ["is_active"]
     search_fields = ["name"]
     ordering = ["-created_at"]
 

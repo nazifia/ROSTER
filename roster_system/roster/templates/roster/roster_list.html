@@ -28,7 +28,6 @@
                 <thead>
                     <tr>
                         <th>Name</th>
-                        <th>Department</th>
                         <th>Period</th>
                         <th>Status</th>
                         <th>Created</th>
@@ -43,7 +42,6 @@
                                 {{ roster.name }}
                             </a>
                         </td>
-                        <td>{{ roster.department.name }}</td>
                         <td>{{ roster.start_date }} to {{ roster.end_date }}</td>
                         <td>
                             <span class="badge bg-{% if roster.is_active %}success{% else %}secondary{% endif %}">

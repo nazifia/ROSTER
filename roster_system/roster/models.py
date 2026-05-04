@@ -57,14 +57,6 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
         verbose_name_plural = "Users"
 
 
-class Department(models.Model):
-    name = models.CharField(max_length=100)
-    description = models.TextField(blank=True)
-
-    def __str__(self):
-        return self.name
-
-
 class Staff(models.Model):
     ROLE_CHOICES = [
         ("pharmacist", "Pharmacist"),
@@ -78,7 +70,6 @@ class Staff(models.Model):
     email = models.EmailField(blank=True, null=True, unique=True)
     phone = models.CharField(max_length=20, blank=True)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES)
-    department = models.ForeignKey(Department, on_delete=models.CASCADE)
     is_active = models.BooleanField(default=True)
     max_hours_per_week = models.IntegerField(default=40)
     user = models.OneToOneField(
@@ -117,7 +108,6 @@ class Shift(models.Model):
 
 class Roster(models.Model):
     name = models.CharField(max_length=100)
-    department = models.ForeignKey(Department, on_delete=models.CASCADE)
     start_date = models.DateField()
     end_date = models.DateField()
     is_active = models.BooleanField(default=True)
@@ -240,7 +230,6 @@ class SchedulingTemplate(models.Model):
 
     name = models.CharField(max_length=100)
     description = models.TextField()
-    department = models.ForeignKey(Department, on_delete=models.CASCADE)
     pattern = models.JSONField(
         help_text="JSON structure defining the scheduling pattern"
     )
@@ -248,7 +237,7 @@ class SchedulingTemplate(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.name} - {self.department.name}"
+        return self.name
 
 
 class SchedulingInstruction(models.Model):

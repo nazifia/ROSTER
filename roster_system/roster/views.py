@@ -11,7 +11,6 @@ from datetime import datetime, timedelta
 import calendar
 import json
 from .models import (
-    Department,
     Staff,
     Shift,
     Roster,
@@ -53,7 +52,7 @@ def dashboard(request):
 
 @login_required
 def roster_list(request):
-    rosters = Roster.objects.select_related("department").order_by("-created_at")
+    rosters = Roster.objects.order_by("-created_at")
     return render(request, "roster/roster_list.html", {"rosters": rosters})
 
 
@@ -77,7 +76,7 @@ def roster_detail(request, pk):
         key = (schedule.staff.id, schedule.date)
         schedule_dict[key] = schedule
 
-    staff_list = Staff.objects.filter(department=roster.department, is_active=True)
+    staff_list = Staff.objects.filter(is_active=True)
 
     # Get approved leave requests for the roster period
     approved_leaves = LeaveRequest.objects.filter(
@@ -116,7 +115,7 @@ def roster_excel_format_detail(request, pk):
     import calendar
 
     roster = get_object_or_404(Roster, pk=pk)
-    staff_list = Staff.objects.filter(department=roster.department, is_active=True)
+    staff_list = Staff.objects.filter(is_active=True)
 
     # Get approved leave requests for the roster period
     approved_leaves = LeaveRequest.objects.filter(
@@ -260,9 +259,9 @@ def create_roster(request):
             with transaction.atomic():
                 roster = form.save()
 
-                # Get all active staff members in the selected department
+                # Get all active staff members
                 staff_members = Staff.objects.filter(
-                    department=roster.department, is_active=True
+                    is_active=True
                 ).order_by("last_name", "first_name")
 
                 # Get default shift or create one
@@ -295,16 +294,15 @@ def create_roster(request):
                 else:
                     messages.warning(
                         request,
-                        f'Roster "{roster.name}" created successfully! No active staff members found in {roster.department.name}.',
+                        f'Roster "{roster.name}" created successfully! No active staff members found.',
                     )
 
             return redirect("roster:roster_detail", pk=roster.pk)
     else:
         form = RosterForm()
 
-    departments = Department.objects.all()
     return render(
-        request, "roster/create_roster.html", {"form": form, "departments": departments}
+        request, "roster/create_roster.html", {"form": form}
     )
 
 
@@ -331,7 +329,7 @@ def import_excel(request):
 def export_roster_excel(request, pk):
     """Export roster in the exact NHIA Excel format with CALLS and DUTY sheets"""
     roster = get_object_or_404(Roster, pk=pk)
-    staff_list = Staff.objects.filter(department=roster.department, is_active=True)
+    staff_list = Staff.objects.filter(is_active=True)
 
     # Create workbook
     workbook = Workbook()
@@ -628,7 +626,7 @@ def update_schedule(request, pk):
 
 @login_required
 def staff_list(request):
-    staff = Staff.objects.select_related("department").filter(is_active=True)
+    staff = Staff.objects.filter(is_active=True)
 
     # Get approved leave requests for all staff
     today = timezone.now().date()
@@ -785,7 +783,6 @@ def leave_requests(request):
     # Get all active staff members for the modal
     staff_list = (
         Staff.objects.filter(is_active=True)
-        .select_related("department")
         .order_by("last_name", "first_name")
     )
 
@@ -798,7 +795,7 @@ def leave_requests(request):
                 "name": f"{staff.last_name} {staff.first_name}",
                 "first_name": str(staff.first_name),
                 "last_name": str(staff.last_name),
-                "department": str(staff.department.name),
+                "department": "General",
                 "role": str(staff.get_role_display()),
             }
         )
@@ -1002,7 +999,7 @@ def bulk_schedule_roster(request, pk):
 
         return redirect("roster:roster_detail", pk=pk)
 
-    staff_list = Staff.objects.filter(department=roster.department, is_active=True)
+    staff_list = Staff.objects.filter(is_active=True)
     return render(
         request,
         "roster/bulk_schedule.html",
@@ -1045,7 +1042,7 @@ def edit_roster(request, pk):
 
     # Calculate additional stats for the template
     active_staff_count = Staff.objects.filter(
-        department=roster.department, is_active=True
+        is_active=True
     ).count()
     days_in_period = (roster.end_date - roster.start_date).days + 1
 
@@ -1268,7 +1265,7 @@ def apply_scheduling_instructions(request, roster_pk):
             DutySchedule.objects.filter(roster=roster).delete()
 
             staff_list = list(
-                Staff.objects.filter(department=roster.department, is_active=True)
+                Staff.objects.filter(is_active=True)
             )
             shifts = list(Shift.objects.all())
 
@@ -1591,12 +1588,9 @@ def create_default_schedule(roster, staff_list, shifts):
 
 @login_required
 def scheduling_templates(request):
-    templates = SchedulingTemplate.objects.filter(is_active=True).select_related(
-        "department"
-    )
+    templates = SchedulingTemplate.objects.filter(is_active=True)
     rosters = (
         Roster.objects.filter(is_active=True)
-        .select_related("department")
         .order_by("-created_at")
     )
 
@@ -1607,7 +1601,7 @@ def scheduling_templates(request):
             {
                 "pk": roster.pk,
                 "name": roster.name,
-                "department": roster.department.name,
+                "department": "General",
                 "start_date": roster.start_date.strftime("%b %d"),
                 "end_date": roster.end_date.strftime("%b %d"),
             }
@@ -1697,7 +1691,7 @@ def apply_template(request, template_pk, roster_pk):
             repeat = pattern_data.get("repeat", True)
 
             staff_list = Staff.objects.filter(
-                department=roster.department, is_active=True
+                is_active=True
             )
             shifts = Shift.objects.all()
 
