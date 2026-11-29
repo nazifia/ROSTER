@@ -61,6 +61,7 @@ class CustomUserAdmin(UserAdmin):
                     "password1",
                     "password2",
                     "is_staff",
+                    "is_superuser",
                     "is_active",
                 ),
             },

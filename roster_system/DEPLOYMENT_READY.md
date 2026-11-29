@@ -29,7 +29,7 @@ numpy==2.3.3          # Numerical operations#
 - ✅ Django system checks passed#
 - ✅ Database migrations completed#
 - ✅ Sample data loaded successfully#
-- ✅ Admin user created (admin/admin123)#
+- ✅ Admin user created (mobile number `admin` / password `admin123`)#
 - ✅ Server starts without errors#
 
 ## 🚀 QUICK START OPTIONS#
@@ -60,8 +60,8 @@ Once started, access at:
 
 | Component | URL | Login |#
 |-----------|-----|-------|#
-| **Main Application** | http://localhost:8000 | admin/admin123 |#
-| **Admin Panel** | http://localhost:8000/admin | admin/admin123 |#
+| **Main Application** | http://localhost:8000 | `admin` / `admin123` |#
+| **Admin Panel** | http://localhost:8000/admin | `admin` / `admin123` |#
 | **API Endpoints** | http://localhost:8000/api/ | - |#
 
 ## 💡 Key Features Ready to Use#

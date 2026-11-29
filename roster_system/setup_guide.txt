@@ -32,8 +32,9 @@ Method 2: Manual command line
 5. Open browser to: http://localhost:8000
 
 🔧 DEFAULT LOGIN:
-- Username: admin
+- Mobile number (login field): admin
 - Password: admin123
+- Recreate/repair it any time with: python manage.py create_default_superuser
 
 🌐 ACCESS POINTS:
 - Main Application: http://localhost:8000

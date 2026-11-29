@@ -6,7 +6,7 @@ echo Access the application at http://localhost:8000
 echo Admin panel at http://localhost:8000/admin
 echo.
 echo Default login:
-echo Username: admin
+echo Mobile number (login field): admin
 echo Password: admin123
 echo.
 echo Press Ctrl+C to stop the server

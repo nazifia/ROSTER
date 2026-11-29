@@ -47,11 +47,16 @@ A comprehensive Django-based web application for managing staff rosters and sche
 
 4. **Create a superuser account**:#
    ```bash#
-   python manage.py createsuperuser#
+   python manage.py create_default_superuser#
    ```#
-   Or use the default admin user:#
-   - Username: `admin`#
+   This is safe to re-run and repairs an existing account's permissions. It#
+   creates/repairs the default admin user:#
+   - Mobile number (login field): `admin`#
    - Password: `admin123`#
+   - Use `--reset-password` to reset an existing password.#
+   - Or create your own with `python manage.py createsuperuser` (it prompts#
+     for a mobile number, not a username).#
+   - Sign in to the admin site at `/admin/` with the mobile number and password.#
 
 5. **Load sample data** (optional):#
    ```bash#
